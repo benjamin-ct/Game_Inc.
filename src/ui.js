@@ -411,6 +411,19 @@
     for (const [k, v] of rows) dl.append(el('dt', '', k), el('dd', '', v));
   }
 
+  // Confirmation intégrée à la page (confirm() est bloqué dans certains cadres).
+  function ask(title, text, okLabel) {
+    const dlg = $('confirmDlg');
+    $('confirmTitle').textContent = title;
+    $('confirmText').textContent = text;
+    $('confirmOk').textContent = okLabel;
+    return new Promise((resolve) => {
+      dlg.addEventListener('close', () => resolve(dlg.returnValue === 'ok'), { once: true });
+      dlg.returnValue = '';
+      dlg.showModal();
+    });
+  }
+
   // ---------- Événements ----------
   function doAttack() { if (E.attack(s)) render(false); }
   function doPit() { if (E.pit(s)) render(true); }
@@ -437,20 +450,23 @@
   });
   $('autoPitOn').addEventListener('change', (e) => { s.autoPit = e.target.checked; });
 
-  $('prestigeBtn').addEventListener('click', () => {
+  $('prestigeBtn').addEventListener('click', async () => {
     if (!E.canPrestige(s)) return;
     const gain = E.heritageGain(s);
-    const ok = confirm(`Adopter la nouvelle réglementation ?\n\nTa voiture, ton usine, ton équipe et ton budget repartent de zéro, comme le niveau des rivaux.\nTu gagnes +${gain} Héritage.`);
-    if (!ok) return;
+    const ok = await ask('Nouvelle réglementation ?',
+      `Ta voiture, ton usine, ton équipe et ton budget repartent de zéro, comme le niveau des rivaux. Tu gagnes +${gain} Héritage.`,
+      'Adopter la réglementation');
+    if (!ok || !E.canPrestige(s)) return;
     E.prestige(s);
     drawnTrackIdx = -1;
     render(true);
     save();
   });
 
-  $('resetBtn').addEventListener('click', () => {
-    if (!confirm('Effacer la sauvegarde et recommencer depuis le début ?')) return;
-    localStorage.removeItem(SAVE_KEY);
+  $('resetBtn').addEventListener('click', async () => {
+    const ok = await ask('Effacer la sauvegarde ?', 'Toute ta progression sera perdue et la partie recommencera depuis le début.', 'Effacer et recommencer');
+    if (!ok) return;
+    try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* stockage indisponible */ }
     s = E.newState();
     drawnTrackIdx = -1;
     render(true);

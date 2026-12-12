@@ -4,6 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Paddock Inc.</title>
+  <meta name="claude:search" content="Jeu incrémental de gestion d'écurie de course automobile dans un univers Grand Prix fictif. On regarde sa voiture tourner sur un circuit face à 19 rivaux, on attaque, on gère les pneus et les arrêts au stand, puis on investit en R&amp;D pour gagner des courses et des titres. Interface sombre façon muret des stands, avec circuit à vibreurs rouges et blancs et tour de chronométrage.">
+  <meta name="color-scheme" content="dark">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
@@ -120,6 +122,17 @@
       <button class="btn-reset" id="resetBtn" type="button">Effacer la sauvegarde</button>
     </aside>
   </main>
+
+  <dialog class="confirm" id="confirmDlg">
+    <form method="dialog">
+      <h2 id="confirmTitle"></h2>
+      <p id="confirmText"></p>
+      <div class="confirm-actions">
+        <button value="cancel" class="btn-cancel">Annuler</button>
+        <button value="ok" class="btn-ok" id="confirmOk"></button>
+      </div>
+    </form>
+  </dialog>
 
   <script src="src/engine.js"></script>
   <script src="src/ui.js"></script>

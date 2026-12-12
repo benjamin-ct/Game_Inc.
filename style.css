@@ -245,6 +245,23 @@ button:disabled { cursor: not-allowed; }
 .career dd { margin: 0; font: 700 16px var(--cond); text-align: right; }
 .btn-reset { background: none; border: 0; padding: 0; color: var(--muted); font-size: 13px; text-decoration: underline; }
 
+/* ---------- Confirmation ---------- */
+.confirm {
+  border: 0;
+  border-left: 6px solid var(--medium);
+  background: var(--panel);
+  color: var(--ink);
+  padding: 22px 24px;
+  max-width: min(460px, calc(100vw - 32px));
+}
+.confirm::backdrop { background: rgb(15 17 20 / 0.7); }
+.confirm h2 { margin: 0 0 8px; font: 800 28px/1.05 var(--cond); font-style: italic; }
+.confirm p { margin: 0 0 18px; color: var(--muted); }
+.confirm-actions { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+.confirm-actions button { min-height: 44px; padding: 8px 18px; border: 1px solid var(--line); font: 700 18px var(--cond); }
+.btn-cancel { background: none; }
+.btn-ok { background: var(--medium); color: var(--asphalt); border-color: var(--medium) !important; }
+
 /* ---------- Mobile ---------- */
 @media (max-width: 900px) {
   .layout { grid-template-columns: 1fr; grid-template-areas: "race" "tower" "manage" "radio"; }
