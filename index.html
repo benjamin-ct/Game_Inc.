@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Paddock Inc.</title>
-  <meta name="claude:search" content="Jeu incrémental de gestion d'écurie de course automobile dans un univers Grand Prix fictif. On regarde sa voiture tourner sur un circuit face à 19 rivaux, on attaque, on gère les pneus et les arrêts au stand, puis on investit en R&amp;D pour gagner des courses et des titres. Interface sombre façon muret des stands, avec circuit à vibreurs rouges et blancs et tour de chronométrage.">
+  <meta name="claude:search" content="Jeu incrémental de gestion d'écurie de course automobile dans un univers Grand Prix fictif. On regarde sa voiture tourner sur un circuit face à 19 rivaux, on attaque, on choisit ses pneus selon la météo et on passe au stand, puis on investit en R&amp;D, on recrute et on adopte de nouvelles réglementations pour gagner des titres. Interface sombre façon muret des stands, avec circuit à vibreurs rouges et blancs, tour de chronométrage et pluie animée.">
   <meta name="color-scheme" content="dark">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,500;0,600;0,700;0,800;1,700;1,800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -20,14 +20,23 @@
       <div class="res res-heritage" id="heritageBox" hidden><dt>Héritage</dt><dd id="heritage">0</dd></div>
     </dl>
     <p class="season" id="seasonLabel">Ère 1, saison 1</p>
+    <div class="top-actions">
+      <button type="button" class="btn-ghost" id="soundBtn" aria-pressed="false">Son coupé</button>
+      <button type="button" class="btn-ghost" id="optionsBtn">Options</button>
+    </div>
   </header>
 
   <main class="layout">
     <section class="race" aria-label="Course en cours">
+      <div class="tuto" id="tuto" hidden>
+        <p id="tutoText"></p>
+        <button type="button" class="link" id="tutoSkip">Passer le tutoriel</button>
+      </div>
+
       <div class="race-head">
-        <div>
+        <div class="gp">
           <h2 class="gp-name" id="gpName">Grand Prix de Valmont</h2>
-          <p class="gp-meta" id="gpMeta">Course 1 sur 8</p>
+          <p class="gp-meta"><span id="gpMeta">Course 1 sur 8</span> <span class="weather" id="weather"></span></p>
         </div>
         <div class="position" aria-live="polite">
           <span class="pos-num" id="posNum">P20</span>
@@ -35,101 +44,143 @@
         </div>
       </div>
 
-      <div class="track-wrap">
+      <div class="track-wrap" id="trackWrap">
         <svg id="track" viewBox="0 0 800 460" role="img" aria-label="Circuit et position des voitures"></svg>
+        <div class="rain" aria-hidden="true"></div>
+        <div class="floats" id="floats" aria-hidden="true"></div>
         <div class="banner" id="banner" hidden></div>
       </div>
 
       <div class="controls">
         <div class="tyre">
-          <div class="tyre-head"><span>Pneus</span><span id="tyrePct">100 %</span></div>
+          <div class="tyre-head">
+            <span>Pneus <span class="chip" id="tyreChip">M</span> <span id="tyreName">Medium</span></span>
+            <span id="tyrePct">100 %</span>
+          </div>
           <div class="gauge"><div class="gauge-fill" id="tyreFill"></div></div>
-          <p class="hint" id="tyreHint">Les pneus usés ralentissent la voiture.</p>
+          <div class="compounds" role="radiogroup" aria-label="Gomme du prochain arrêt" id="compounds"></div>
+          <p class="hint" id="tyreHint"></p>
         </div>
         <button class="btn-attack" id="attackBtn" type="button">
           Attaquer
-          <small>Clique ou touche A</small>
+          <small>Clic ou touche A</small>
         </button>
         <button class="btn-pit" id="pitBtn" type="button">
           Passer au stand
-          <small id="pitInfo">5,0 s, pneus neufs</small>
+          <small id="pitInfo">5,0 s</small>
         </button>
       </div>
     </section>
 
-    <aside class="tower" aria-label="Classement en direct">
-      <h2 class="panel-title">Classement</h2>
-      <ol id="towerList"></ol>
-    </aside>
-
-    <section class="manage">
+    <section class="manage" aria-label="Gestion de l'écurie">
       <nav class="tabs" role="tablist">
         <button role="tab" class="tab" data-tab="car" aria-selected="true">Voiture</button>
         <button role="tab" class="tab" data-tab="factory" aria-selected="false">Usine</button>
         <button role="tab" class="tab" data-tab="team" aria-selected="false">Équipe</button>
-        <button role="tab" class="tab" data-tab="champ" aria-selected="false">Championnat</button>
-        <button role="tab" class="tab" data-tab="rules" aria-selected="false">Réglementation</button>
+        <button role="tab" class="tab" data-tab="season" aria-selected="false">Saison</button>
+        <button role="tab" class="tab" data-tab="legacy" aria-selected="false">Héritage</button>
+        <button role="tab" class="tab" data-tab="goals" aria-selected="false">Succès</button>
       </nav>
 
-      <div class="tab-panel" id="tab-car" role="tabpanel">
-        <p class="panel-intro">Dépense ta R&amp;D pour rendre la voiture plus rapide. Plus la voiture est rapide, plus tu remontes le plateau.</p>
-        <ul class="shop" id="shopParts"></ul>
-      </div>
-      <div class="tab-panel" id="tab-factory" role="tabpanel" hidden>
-        <p class="panel-intro">L'usine produit de la R&amp;D en continu, même quand le jeu est fermé (8 h maximum).</p>
-        <ul class="shop" id="shopStaff"></ul>
-      </div>
-      <div class="tab-panel" id="tab-team" role="tabpanel" hidden>
-        <p class="panel-intro">Chaque tour bouclé rapporte de l'argent, et chaque arrivée un prix selon ta position.</p>
-        <ul class="shop" id="shopTeam"></ul>
-        <div class="strategy" id="strategyBox" hidden>
-          <label for="autoPitAt">Le stratège rappelle la voiture quand les pneus passent sous <strong id="autoPitVal">30 %</strong></label>
-          <input type="range" id="autoPitAt" min="10" max="70" step="5" value="30">
-          <label class="check"><input type="checkbox" id="autoPitOn" checked> Arrêts automatiques</label>
+      <div class="buybar" id="buybar">
+        <span>Acheter</span>
+        <div class="seg" role="radiogroup" aria-label="Quantité achetée">
+          <button type="button" data-mode="1" aria-pressed="true">×1</button>
+          <button type="button" data-mode="10" aria-pressed="false">×10</button>
+          <button type="button" data-mode="max" aria-pressed="false">Max</button>
         </div>
       </div>
-      <div class="tab-panel" id="tab-champ" role="tabpanel" hidden>
-        <div class="champ-grid">
-          <div>
-            <h3 class="sub">Calendrier</h3>
-            <ol class="calendar" id="calendar"></ol>
-          </div>
-          <div>
-            <h3 class="sub">Pilotes</h3>
-            <table class="standings"><tbody id="standings"></tbody></table>
+
+      <div class="panels">
+        <div class="tab-panel" id="tab-car" role="tabpanel">
+          <div class="compare" id="compare"></div>
+          <label class="check" id="autoPartsBox" hidden><input type="checkbox" id="autoParts"> Achat automatique des pièces</label>
+          <ul class="shop" id="shopParts"></ul>
+        </div>
+        <div class="tab-panel" id="tab-factory" role="tabpanel" hidden>
+          <p class="panel-intro">L'usine produit de la R&amp;D en continu, même jeu fermé (8 h maximum).</p>
+          <label class="check" id="autoStaffBox" hidden><input type="checkbox" id="autoStaff"> Recrutement automatique</label>
+          <ul class="shop" id="shopStaff"></ul>
+        </div>
+        <div class="tab-panel" id="tab-team" role="tabpanel" hidden>
+          <p class="panel-intro">Chaque tour rapporte de l'argent, et chaque arrivée un prix selon ta position.</p>
+          <ul class="shop" id="shopTeam"></ul>
+          <div class="strategy" id="strategyBox" hidden>
+            <label for="autoPitAt">Le stratège rappelle la voiture quand les pneus passent sous <strong id="autoPitVal">30 %</strong>. Il chausse aussi les pneus Pluie quand il pleut.</label>
+            <input type="range" id="autoPitAt" min="10" max="70" step="5" value="30">
+            <label class="check"><input type="checkbox" id="autoPitOn" checked> Arrêts automatiques</label>
           </div>
         </div>
-      </div>
-      <div class="tab-panel" id="tab-rules" role="tabpanel" hidden>
-        <div class="rules">
-          <p>Chaque intersaison, les rivaux progressent. Tôt ou tard, ta voiture ne suivra plus.</p>
-          <p>Une nouvelle réglementation remet toutes les écuries à zéro : ta voiture, ton usine, ton budget et le niveau des rivaux. Tu gardes ton <strong>Héritage</strong>, qui rend ta voiture plus rapide (+5 % par point) et ton écurie plus riche (+10 % par point).</p>
-          <p>Disponible après un titre de champion, ou à partir de la saison 4.</p>
-          <dl class="rules-stats">
-            <div><dt>Points marqués cette ère</dt><dd id="eraPoints">0</dd></div>
-            <div><dt>Titres cette ère</dt><dd id="eraTitles">0</dd></div>
-            <div><dt>Héritage gagné</dt><dd id="heritageGain">+0</dd></div>
-          </dl>
-          <button class="btn-prestige" id="prestigeBtn" type="button" disabled>Adopter la nouvelle réglementation</button>
+        <div class="tab-panel" id="tab-season" role="tabpanel" hidden>
+          <h3 class="sub">Calendrier</h3>
+          <ol class="calendar" id="calendar"></ol>
+          <h3 class="sub">Championnat des pilotes</h3>
+          <table class="standings"><tbody id="standings"></tbody></table>
+          <h3 class="sub">Carrière</h3>
+          <dl class="career" id="career"></dl>
+        </div>
+        <div class="tab-panel" id="tab-legacy" role="tabpanel" hidden>
+          <div class="rules">
+            <p>Chaque intersaison, les rivaux progressent. Tôt ou tard, ta voiture ne suivra plus. Une nouvelle réglementation remet tout le monde à zéro, rivaux compris.</p>
+            <p>Tu gardes ton Héritage : chaque point rend la voiture 5 % plus rapide et l'écurie 10 % plus riche. Tu peux aussi le dépenser ci-dessous sans perdre ces bonus.</p>
+            <dl class="rules-stats">
+              <div><dt>Points cette ère</dt><dd id="eraPoints">0</dd></div>
+              <div><dt>Titres cette ère</dt><dd id="eraTitles">0</dd></div>
+              <div><dt>Héritage gagné</dt><dd id="heritageGain">+0</dd></div>
+            </dl>
+            <button class="btn-prestige" id="prestigeBtn" type="button" disabled>Adopter la nouvelle réglementation</button>
+            <p class="hint" id="prestigeHint">Disponible après un titre de champion, ou à partir de la saison 4.</p>
+          </div>
+          <h3 class="sub">Boutique d'Héritage <span class="avail" id="heritageAvail"></span></h3>
+          <ul class="shop" id="shopLegacy"></ul>
+        </div>
+        <div class="tab-panel" id="tab-goals" role="tabpanel" hidden>
+          <p class="panel-intro" id="goalsIntro"></p>
+          <ul class="goals" id="goals"></ul>
         </div>
       </div>
     </section>
 
-    <aside class="radio" aria-label="Radio de l'équipe">
-      <h2 class="panel-title">Radio</h2>
-      <ul id="radioLog"></ul>
-      <dl class="career" id="career"></dl>
-      <button class="btn-reset" id="resetBtn" type="button">Effacer la sauvegarde</button>
+    <aside class="side">
+      <section class="tower" aria-label="Classement en direct">
+        <h2 class="panel-title">Classement</h2>
+        <ol id="towerList"></ol>
+      </section>
+      <section class="radio" aria-label="Radio de l'équipe">
+        <h2 class="panel-title">Radio</h2>
+        <ul id="radioLog"></ul>
+      </section>
     </aside>
   </main>
 
-  <dialog class="confirm" id="confirmDlg">
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <dialog class="dlg" id="confirmDlg">
     <form method="dialog">
       <h2 id="confirmTitle"></h2>
       <p id="confirmText"></p>
-      <div class="confirm-actions">
+      <div class="dlg-actions">
         <button value="cancel" class="btn-cancel">Annuler</button>
         <button value="ok" class="btn-ok" id="confirmOk"></button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="dlg" id="optionsDlg">
+    <form method="dialog">
+      <h2>Options</h2>
+      <h3 class="sub">Sauvegarde</h3>
+      <p>Copie ce code pour garder ta partie ailleurs, ou colle un code pour la reprendre.</p>
+      <textarea id="saveCode" rows="4" spellcheck="false" aria-label="Code de sauvegarde"></textarea>
+      <div class="dlg-row">
+        <button type="button" id="copySave">Copier le code</button>
+        <button type="button" id="loadSave">Charger ce code</button>
+        <span class="hint" id="saveMsg" role="status"></span>
+      </div>
+      <h3 class="sub">Recommencer</h3>
+      <button type="button" class="btn-danger" id="resetBtn">Effacer la sauvegarde</button>
+      <div class="dlg-actions">
+        <button value="close" class="btn-ok">Fermer</button>
       </div>
     </form>
   </dialog>
